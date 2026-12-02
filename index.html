@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Flame Threat Database</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>🔥 FLAME THREAT DATABASE</h1>
+        <p>Villain Intelligence & Threat Analysis</p>
+    </header>
+
+    <main>
+
+        <section class="dashboard">
+
+            <div class="card">
+                <h3>Total Villains</h3>
+                <h2 id="totalVillains">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>Critical Threats</h3>
+                <h2 id="criticalThreats">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>Active Threats</h3>
+                <h2 id="activeThreats">0</h2>
+            </div>
+
+        </section>
+
+        <section class="form-section">
+
+            <h2>Add / Update Villain</h2>
+
+            <form id="villainForm">
+
+                <input type="text" id="name"
+                    placeholder="Villain Name" required>
+
+                <input type="text" id="ability"
+                    placeholder="Special Ability" required>
+
+                <input type="text" id="location"
+                    placeholder="Last Known Location">
+
+                <select id="threat">
+                    <option value="Low">Low Threat</option>
+                    <option value="Medium">Medium Threat</option>
+                    <option value="High">High Threat</option>
+                    <option value="Critical">Critical Threat</option>
+                </select>
+
+                <button type="submit" id="submitBtn">
+                    Add Villain
+                </button>
+
+            </form>
+
+        </section>
+
+        <section class="directory">
+
+            <h2>Villain Directory</h2>
+
+            <input type="text" id="search"
+                placeholder="Search villains...">
+
+            <select id="filter">
+                <option value="All">All Threat Levels</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+            </select>
+
+            <div id="villainList"></div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
