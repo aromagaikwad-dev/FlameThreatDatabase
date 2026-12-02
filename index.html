@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flame Threat Database</title>
+  <meta name="description" content="Villain intelligence and threat analysis for the Fantastic Four.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Ambient background (drawn by JavaScript in step 3) -->
+  <canvas id="ember-canvas" aria-hidden="true"></canvas>
+
+  <!-- ============ AUTH ============ -->
+  <section id="auth-view" class="auth" aria-labelledby="auth-title">
+    <div class="auth__panel">
+      <div class="brand brand--large">
+        <span class="brand__flame" aria-hidden="true"></span>
+        <h1 id="auth-title" class="brand__name">Flame Threat Database</h1>
+      </div>
+      <p class="auth__lead">Every villain leaves a trail. Sign in to record it.</p>
+
+      <div class="tabs" role="tablist" aria-label="Account">
+        <button class="tabs__btn is-active" role="tab" id="tab-login" aria-selected="true" aria-controls="auth-form" data-mode="login">Sign in</button>
+        <button class="tabs__btn" role="tab" id="tab-signup" aria-selected="false" aria-controls="auth-form" data-mode="signup">Create account</button>
+      </div>
+
+      <form id="auth-form" class="form" novalidate>
+        <div class="field field--signup-only" hidden>
+          <label for="auth-name">Your name</label>
+          <input id="auth-name" name="name" type="text" autocomplete="name" placeholder="Johnny Storm">
+        </div>
+
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="you@baxterbuilding.com">
+        </div>
+
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" required>
+        </div>
+
+        <div class="field field--signup-only" hidden>
+          <label for="auth-role">Your role</label>
+          <select id="auth-role" name="role">
+            <option value="investigator">Investigator: logs intelligence</option>
+            <option value="analyst">Analyst: classifies threats</option>
+            <option value="leader">Team leader: makes decisions</option>
+          </select>
+        </div>
+
+        <p id="auth-error" class="form__error" role="alert" aria-live="assertive"></p>
+
+        <button type="submit" id="auth-submit" class="btn btn--primary">Sign in</button>
+        <button type="button" id="google-btn" class="btn btn--ghost">Continue with Google</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <div id="app-view" class="app" hidden>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__flame" aria-hidden="true"></span>
+        <span class="brand__name">Flame Threat Database</span>
+      </div>
+
+      <div class="topbar__status" aria-live="polite">
+        <span class="pulse" aria-hidden="true"></span>
+        <span id="live-status">Connecting…</span>
+      </div>
+
+      <div class="user">
+        <div class="user__text">
+          <span id="user-name" class="user__name">Agent</span>
+          <span id="user-role" class="user__role">Investigator</span>
+        </div>
+        <button id="logout-btn" class="btn btn--small btn--ghost" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <!-- Workflow: Record > Classify > Link > Search > Review -->
+    <nav class="flow" aria-label="Workflow">
+      <ol class="flow__list">
+        <li><button class="flow__btn is-active" data-view="record" type="button"><span class="flow__num">1</span>Record</button></li>
+        <li><button class="flow__btn" data-view="classify" type="button"><span class="flow__num">2</span>Classify</button></li>
+        <li><button class="flow__btn" data-view="link" type="button"><span class="flow__num">3</span>Link</button></li>
+        <li><button class="flow__btn" data-view="search" type="button"><span class="flow__num">4</span>Search</button></li>
+        <li><button class="flow__btn" data-view="review" type="button"><span class="flow__num">5</span>Review</button></li>
+      </ol>
+    </nav>
+
+    <main class="stage">
+
+      <!-- 1 · RECORD -->
+      <section id="view-record" class="view is-active" aria-labelledby="h-record">
+        <header class="view__head">
+          <h2 id="h-record">Record intelligence</h2>
+          <p>Log a villain profile or an incident report. Both appear for the whole team instantly.</p>
+        </header>
+
+        <div class="grid grid--2">
+          <form id="villain-form" class="card form" novalidate>
+            <h3>New villain profile</h3>
+
+            <div class="field">
+              <label for="v-name">Name</label>
+              <input id="v-name" name="name" type="text" required placeholder="Victor von Doom">
+            </div>
+            <div class="field">
+              <label for="v-alias">Known aliases</label>
+              <input id="v-alias" name="aliases" type="text" placeholder="Separate with commas">
+            </div>
+            <div class="field">
+              <label for="v-origin">Origin</label>
+              <input id="v-origin" name="origin" type="text" placeholder="Latveria">
+            </div>
+            <div class="field">
+              <label for="v-abilities">Abilities</label>
+              <textarea id="v-abilities" name="abilities" rows="3" placeholder="What can they do?"></textarea>
+            </div>
+            <div class="field">
+              <label for="v-weakness">Known weaknesses</label>
+              <textarea id="v-weakness" name="weaknesses" rows="2"></textarea>
+            </div>
+            <div class="field">
+              <label for="v-status">Status</label>
+              <select id="v-status" name="status">
+                <option value="active">Active</option>
+                <option value="missing">Whereabouts unknown</option>
+                <option value="captured">Captured</option>
+                <option value="deceased">Presumed deceased</option>
+              </select>
+            </div>
+
+            <p class="form__error" data-error-for="villain-form" role="alert"></p>
+            <button type="submit" class="btn btn--primary">Save villain</button>
+          </form>
+
+          <form id="incident-form" class="card form" novalidate>
+            <h3>New incident report</h3>
+
+            <div class="field">
+              <label for="i-title">Title</label>
+              <input id="i-title" name="title" type="text" required placeholder="Energy surge over the East River">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="i-date">Date and time</label>
+                <input id="i-date" name="occurredAt" type="datetime-local" required>
+              </div>
+              <div class="field">
+                <label for="i-borough">Borough</label>
+                <select id="i-borough" name="borough">
+                  <option>Manhattan</option>
+                  <option>Brooklyn</option>
+                  <option>Queens</option>
+                  <option>The Bronx</option>
+                  <option>Staten Island</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="i-location">Location</label>
+              <input id="i-location" name="location" type="text" placeholder="Street, landmark or building">
+            </div>
+            <div class="field">
+              <label for="i-source">Source of report</label>
+              <select id="i-source" name="source">
+                <option value="eyewitness">Eyewitness account</option>
+                <option value="sensor">Energy sensor reading</option>
+                <option value="past">Past encounter</option>
+                <option value="report">Old report</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="i-energy">Energy signature (0–100)</label>
+              <input id="i-energy" name="energy" type="range" min="0" max="100" value="0">
+              <output id="i-energy-out" for="i-energy">0</output>
+            </div>
+            <div class="field">
+              <label for="i-desc">What happened</label>
+              <textarea id="i-desc" name="description" rows="4" required></textarea>
+            </div>
+
+            <p class="form__error" data-error-for="incident-form" role="alert"></p>
+            <button type="submit" class="btn btn--primary">Save incident</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 2 · CLASSIFY -->
+      <section id="view-classify" class="view" aria-labelledby="h-classify" hidden>
+        <header class="view__head">
+          <h2 id="h-classify">Classify the threat</h2>
+          <p>Pick a villain and set how hot they burn.</p>
+        </header>
+
+        <div class="grid grid--classify">
+          <aside class="card">
+            <h3>Villains</h3>
+            <ul id="classify-list" class="pick-list" aria-label="Villains to classify"></ul>
+            <p class="empty" id="classify-empty">No villains yet. Record one first.</p>
+          </aside>
+
+          <form id="classify-form" class="card form" novalidate>
+            <h3 id="classify-target">Select a villain</h3>
+
+            <div class="gauge" aria-hidden="true">
+              <div class="gauge__fill" id="gauge-fill"></div>
+            </div>
+
+            <div class="field">
+              <label for="c-level">Threat level</label>
+              <input id="c-level" name="level" type="range" min="1" max="5" value="1">
+              <output id="c-level-out" for="c-level">Ember</output>
+            </div>
+
+            <fieldset class="field">
+              <legend>Power type</legend>
+              <div class="chips" id="c-powers">
+                <label class="chip"><input type="checkbox" name="powers" value="energy"><span>Energy</span></label>
+                <label class="chip"><input type="checkbox" name="powers" value="physical"><span>Physical</span></label>
+                <label class="chip"><input type="checkbox" name="powers" value="tech"><span>Technology</span></label>
+                <label class="chip"><input type="checkbox" name="powers" value="mystic"><span>Mystic</span></label>
+                <label class="chip"><input type="checkbox" name="powers" value="mind"><span>Mind</span></label>
+                <label class="chip"><input type="checkbox" name="powers" value="cosmic"><span>Cosmic</span></label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label for="c-reason">Reason for this rating</label>
+              <textarea id="c-reason" name="reason" rows="3"></textarea>
+            </div>
+
+            <p class="form__error" data-error-for="classify-form" role="alert"></p>
+            <button type="submit" class="btn btn--primary" disabled>Save classification</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 3 · LINK -->
+      <section id="view-link" class="view" aria-labelledby="h-link" hidden>
+        <header class="view__head">
+          <h2 id="h-link">Link the connections</h2>
+          <p>Tie villains to incidents, and to each other, so patterns show up.</p>
+        </header>
+
+        <div class="grid grid--2">
+          <form id="link-form" class="card form" novalidate>
+            <h3>New connection</h3>
+
+            <div class="field">
+              <label for="l-from">From</label>
+              <select id="l-from" name="from" required></select>
+            </div>
+            <div class="field">
+              <label for="l-type">Relationship</label>
+              <select id="l-type" name="type">
+                <option value="caused">Caused</option>
+                <option value="present">Was present at</option>
+                <option value="allied">Allied with</option>
+                <option value="rival">Rival of</option>
+                <option value="suspected">Suspected of</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="l-to">To</label>
+              <select id="l-to" name="to" required></select>
+            </div>
+            <div class="field">
+              <label for="l-note">Evidence</label>
+              <textarea id="l-note" name="note" rows="3"></textarea>
+            </div>
+
+            <p class="form__error" data-error-for="link-form" role="alert"></p>
+            <button type="submit" class="btn btn--primary">Save connection</button>
+          </form>
+
+          <div class="card">
+            <h3>Connection map</h3>
+            <svg id="link-graph" class="graph" viewBox="0 0 600 420" role="img" aria-label="Map of villains and incidents and how they connect"></svg>
+            <p class="empty" id="graph-empty">No connections yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · SEARCH -->
+      <section id="view-search" class="view" aria-labelledby="h-search" hidden>
+        <header class="view__head">
+          <h2 id="h-search">Search the record</h2>
+          <p>Find a villain, an incident, or anything connected to them.</p>
+        </header>
+
+        <form id="search-form" class="search" role="search" novalidate>
+          <label for="s-query" class="sr-only">Search</label>
+          <input id="s-query" type="search" placeholder="Name, alias, location, ability…" autocomplete="off">
+
+          <label for="s-type" class="sr-only">Type</label>
+          <select id="s-type">
+            <option value="all">Everything</option>
+            <option value="villain">Villains</option>
+            <option value="incident">Incidents</option>
+          </select>
+
+          <label for="s-level" class="sr-only">Minimum threat level</label>
+          <select id="s-level">
+            <option value="0">Any threat level</option>
+            <option value="1">Ember and above</option>
+            <option value="2">Spark and above</option>
+            <option value="3">Blaze and above</option>
+            <option value="4">Inferno and above</option>
+            <option value="5">Nova only</option>
+          </select>
+        </form>
+
+        <p id="search-count" class="search__count" aria-live="polite"></p>
+        <div id="search-results" class="results"></div>
+        <p class="empty" id="search-empty" hidden>Nothing matches. Try a shorter search or clear the filters.</p>
+      </section>
+
+      <!-- 5 · REVIEW -->
+      <section id="view-review" class="view" aria-labelledby="h-review" hidden>
+        <header class="view__head">
+          <h2 id="h-review">Review and decide</h2>
+          <p>What the team knows right now, and what needs attention first.</p>
+        </header>
+
+        <div class="stats">
+          <div class="stat"><span class="stat__num" id="stat-villains">0</span><span class="stat__label">Villains on file</span></div>
+          <div class="stat"><span class="stat__num" id="stat-incidents">0</span><span class="stat__label">Incidents logged</span></div>
+          <div class="stat"><span class="stat__num" id="stat-links">0</span><span class="stat__label">Connections found</span></div>
+          <div class="stat stat--hot"><span class="stat__num" id="stat-critical">0</span><span class="stat__label">Inferno or Nova threats</span></div>
+        </div>
+
+        <div class="grid grid--2">
+          <div class="card">
+            <h3>Hottest threats</h3>
+            <ol id="top-threats" class="rank"></ol>
+            <p class="empty" id="threats-empty">Classify a villain to see rankings.</p>
+          </div>
+
+          <div class="card">
+            <h3>Live activity</h3>
+            <ul id="activity-feed" class="feed" aria-live="polite"></ul>
+            <p class="empty" id="feed-empty">Activity will appear here as the team works.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Incidents by borough</h3>
+          <div id="borough-bars" class="bars"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Detail dialog, filled by JavaScript when a result is opened -->
+  <dialog id="detail-dialog" class="dialog" aria-labelledby="dialog-title">
+    <article>
+      <header class="dialog__head">
+        <h3 id="dialog-title"></h3>
+        <button id="dialog-close" class="btn btn--small btn--ghost" type="button" aria-label="Close">Close</button>
+      </header>
+      <div id="dialog-body"></div>
+    </article>
+  </dialog>
+
+  <!-- Toasts -->
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <!-- Firebase and app logic arrive in step 3 -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
